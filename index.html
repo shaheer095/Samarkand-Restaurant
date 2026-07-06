@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samarkand — Taste of Uzbekistan | Islamabad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F6EEDD;
+    --parchment:#EEE1C4;
+    --rust:#B8471F;
+    --rust-dark:#8A3213;
+    --teal:#1E2A52;
+    --gold:#C89A44;
+    --ink:#241C15;
+    --white:#FFFDF8;
+    --shadow: 0 20px 50px rgba(36,28,21,0.15);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Jost',sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.serif{font-family:'Cormorant Garamond',serif;}
+  a{text-decoration:none;color:inherit;}
+  img{display:block;max-width:100%;}
+  ul{list-style:none;}
+  .container{max-width:1180px;margin:0 auto;padding:0 28px;}
+  .eyebrow{
+    font-size:13px; letter-spacing:4px; text-transform:uppercase;
+    color:var(--rust); font-weight:500; display:flex; align-items:center; gap:12px;
+  }
+  .eyebrow::before{content:"";width:28px;height:1px;background:var(--rust);display:inline-block;}
+  .section-title{font-size:clamp(32px,5vw,52px); font-weight:600; line-height:1.1; margin:14px 0 18px;}
+  .section-pad{padding:100px 0;}
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    padding:15px 32px; border-radius:2px; font-size:14px; letter-spacing:2px;
+    text-transform:uppercase; font-weight:500; transition:.35s ease; cursor:pointer; border:1px solid transparent;
+  }
+  .btn-primary{background:var(--rust); color:var(--white);}
+  .btn-primary:hover{background:var(--rust-dark); transform:translateY(-2px);}
+  .btn-outline{border-color:var(--ink); color:var(--ink);}
+  .btn-outline:hover{background:var(--ink); color:var(--white);}
+  .btn-ghost-light{border-color:rgba(255,253,248,.6); color:var(--white);}
+  .btn-ghost-light:hover{background:var(--white); color:var(--ink);}
+
+  /* ---------- Image placeholder helper ---------- */
+  .imgph{
+    position:relative; overflow:hidden; background:linear-gradient(135deg,var(--teal),#0B1230);
+    display:flex; align-items:center; justify-content:center; color:rgba(255,253,248,.55);
+    font-family:'Jost',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase; text-align:center;
+  }
+  .imgph span{padding:14px; border:1px dashed rgba(255,253,248,.35); border-radius:4px; max-width:80%;}
+  .imgph img, .imgph video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none;}
+  .imgph img.loaded, .imgph video.loaded{display:block;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; width:100%; z-index:1000;
+    padding:22px 0; transition:.4s ease; background:transparent;
+  }
+  header.scrolled{background:rgba(246,238,221,.94); backdrop-filter:blur(6px); box-shadow:0 4px 20px rgba(0,0,0,.06); padding:14px 0;}
+  nav{display:flex; align-items:center; justify-content:space-between;}
+  .logo{font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:700; letter-spacing:2px; color:var(--white); transition:.4s;}
+  header.scrolled .logo{color:var(--ink);}
+  .nav-links{display:flex; align-items:center; gap:36px;}
+  .nav-links a{font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:var(--white); transition:.3s; position:relative;}
+  header.scrolled .nav-links a{color:var(--ink);}
+  .nav-links a::after{content:"";position:absolute; left:0; bottom:-6px; width:0; height:1px; background:currentColor; transition:.3s;}
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{font-size:13px; padding:11px 22px;}
+  .burger{display:none; flex-direction:column; gap:5px; cursor:pointer; z-index:1001;}
+  .burger span{width:26px; height:2px; background:var(--white); transition:.3s;}
+  header.scrolled .burger span{background:var(--ink);}
+  .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .burger.open span:nth-child(2){opacity:0;}
+  .burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+  .mobile-menu{
+    position:fixed; inset:0; background:var(--teal); z-index:999;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px;
+    transform:translateY(-100%); transition:.45s ease; 
+  }
+  .mobile-menu.open{transform:translateY(0);}
+  .mobile-menu a{color:var(--white); font-family:'Cormorant Garamond',serif; font-size:30px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at top, #2E3E75 0%, var(--teal) 55%, #0B1230 100%);
+    text-align:center; overflow:hidden;
+  }
+  .hero-pattern{position:absolute; inset:0; opacity:.16; pointer-events:none;}
+  .hero-glow{position:absolute; width:900px; height:900px; border-radius:50%; background:radial-gradient(circle, rgba(200,154,68,.25), transparent 70%); top:-300px; left:50%; transform:translateX(-50%);}
+  .hero-content{position:relative; z-index:2; color:var(--white); padding:0 24px;}
+  .hero .eyebrow{justify-content:center; color:var(--gold);}
+  .hero .eyebrow::before{background:var(--gold);}
+  .hero h1{font-size:clamp(56px,11vw,128px); font-weight:700; letter-spacing:4px; margin:18px 0 6px; line-height:.95;}
+  .hero .tagline{font-size:clamp(15px,2vw,19px); letter-spacing:6px; text-transform:uppercase; color:var(--gold); margin-bottom:30px;}
+  .hero p.desc{max-width:520px; margin:0 auto 40px; font-size:17px; line-height:1.8; color:rgba(255,253,248,.8);}
+  .hero-btns{display:flex; gap:18px; justify-content:center; flex-wrap:wrap;}
+  .scroll-cue{position:absolute; bottom:36px; left:50%; transform:translateX(-50%); color:rgba(255,253,248,.6); font-size:11px; letter-spacing:3px; text-transform:uppercase; display:flex; flex-direction:column; align-items:center; gap:8px;}
+  .scroll-cue .line{width:1px; height:40px; background:rgba(255,253,248,.4); overflow:hidden; position:relative;}
+  .scroll-cue .line::after{content:""; position:absolute; top:-100%; left:0; width:100%; height:100%; background:var(--gold); animation:scrolldown 2s infinite;}
+  @keyframes scrolldown{0%{top:-100%;} 60%{top:100%;} 100%{top:100%;}}
+
+  /* ---------- ABOUT ---------- */
+  .about{background:var(--cream);}
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:center;}
+  .about-img{aspect-ratio:4/5; border-radius:4px; box-shadow:var(--shadow);}
+  .about p.lead{font-size:19px; line-height:1.9; color:#4a4038; margin:18px 0 30px;}
+  .stat-row{display:flex; gap:44px; margin-top:36px;}
+  .stat h3{font-size:38px; color:var(--rust); font-weight:700;}
+  .stat span{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:#7a6f61;}
+
+  /* ---------- MENU ---------- */
+  .menu-section{background:var(--teal); color:var(--white); position:relative;}
+  .menu-section .eyebrow{color:var(--gold); justify-content:center;}
+  .menu-section .eyebrow::before{background:var(--gold);}
+  .menu-section .section-title{color:var(--white); text-align:center;}
+  .menu-section .subtext{text-align:center; max-width:520px; margin:0 auto 60px; color:rgba(255,253,248,.65); font-size:15px; line-height:1.8;}
+  .menu-tabs{display:flex; justify-content:center; gap:14px; margin-bottom:50px; flex-wrap:wrap;}
+  .menu-tab{padding:10px 26px; border:1px solid rgba(255,253,248,.35); border-radius:30px; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; transition:.3s;}
+  .menu-tab.active, .menu-tab:hover{background:var(--gold); border-color:var(--gold); color:var(--ink);}
+  .menu-grid{display:none; grid-template-columns:1fr 1fr; gap:50px;}
+  .menu-grid.active{display:grid;}
+  .menu-cat h4{font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--gold); margin-bottom:20px; letter-spacing:1px;}
+  .menu-item{display:flex; align-items:baseline; gap:8px; padding:14px 0; border-bottom:1px solid rgba(255,253,248,.12);}
+  .menu-item .name{font-size:17px; font-weight:500;}
+  .menu-item .dots{flex:1; border-bottom:1px dotted rgba(255,253,248,.3); transform:translateY(-4px);}
+  .menu-item .price{font-size:15px; color:var(--gold); font-weight:500; white-space:nowrap;}
+  .menu-item .desc{display:block; font-size:13px; color:rgba(255,253,248,.55); margin-top:4px; font-weight:300;}
+
+  /* ---------- SIGNATURE DISH ---------- */
+  .signature{background:var(--cream); display:grid; grid-template-columns:1fr 1fr;}
+  .signature-img{aspect-ratio:1/1; min-height:420px;}
+  .signature-text{display:flex; flex-direction:column; justify-content:center; padding:80px 60px;}
+  .signature-text h2{font-size:clamp(34px,4vw,54px); margin:14px 0 20px;}
+  .signature-text p{font-size:17px; line-height:1.9; color:#4a4038; margin-bottom:28px;}
+
+  /* ---------- GALLERY ---------- */
+  .gallery{background:var(--white);}
+  .gallery-grid{display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:170px; gap:14px; margin-top:50px;}
+  .gallery-grid .imgph{border-radius:4px;}
+  .g1{grid-column:span 2; grid-row:span 2;}
+  .g4{grid-column:span 2;}
+  .g6{grid-column:span 2;}
+
+  /* ---------- CRAFT / CUTLERY ---------- */
+  .craft{background:var(--parchment);}
+  .craft-grid{display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:center;}
+  .craft-img{width:380px; height:380px; border-radius:50%; box-shadow:var(--shadow); margin:0 auto;}
+  .craft p.lead{font-size:19px; line-height:1.9; color:#4a4038; margin:18px 0;}
+
+  /* ---------- REVIEWS ---------- */
+  .reviews{background:var(--teal); color:var(--white);}
+  .reviews .eyebrow{justify-content:center; color:var(--gold);}
+  .reviews .eyebrow::before{background:var(--gold);}
+  .reviews .section-title{color:var(--white); text-align:center;}
+  .review-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:50px;}
+  .review-card{background:rgba(255,253,248,.05); border:1px solid rgba(255,253,248,.12); border-radius:6px; padding:34px; }
+  .stars{color:var(--gold); font-size:15px; letter-spacing:3px; margin-bottom:16px;}
+  .review-card p{font-size:16px; line-height:1.75; color:rgba(255,253,248,.85); margin-bottom:22px; font-style:italic;}
+  .review-who{display:flex; align-items:center; gap:12px;}
+  .review-avatar{width:42px; height:42px; border-radius:50%; background:var(--gold); color:var(--ink); display:flex; align-items:center; justify-content:center; font-weight:600; font-family:'Cormorant Garamond',serif;}
+  .review-who strong{display:block; font-size:14px;}
+  .review-who span{font-size:12px; color:rgba(255,253,248,.55);}
+
+  /* ---------- VISIT ---------- */
+  .visit{background:var(--cream);}
+  .visit-grid{display:grid; grid-template-columns:1fr 1fr; gap:0; box-shadow:var(--shadow); border-radius:6px; overflow:hidden;}
+  .visit-info{background:var(--ink); color:var(--white); padding:70px 55px;}
+  .visit-info .eyebrow{color:var(--gold);}
+  .visit-info .eyebrow::before{background:var(--gold);}
+  .visit-info h2{font-size:38px; margin:14px 0 30px;}
+  .info-row{display:flex; gap:16px; margin-bottom:26px; align-items:flex-start;}
+  .info-row .ic{width:38px; height:38px; border-radius:50%; border:1px solid var(--gold); flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:15px;}
+  .info-row h4{font-size:15px; margin-bottom:4px; letter-spacing:1px;}
+  .info-row p, .info-row a{font-size:14px; color:rgba(255,253,248,.7); line-height:1.7;}
+  .visit-map{min-height:420px;}
+  .visit-map iframe{width:100%; height:100%; border:0; display:block;}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink); color:rgba(255,253,248,.55); padding:50px 0 26px;}
+  .footer-top{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px; padding-bottom:34px; border-bottom:1px solid rgba(255,253,248,.1);}
+  .footer-top .logo{color:var(--white);}
+  .footer-links{display:flex; gap:28px; flex-wrap:wrap;}
+  .footer-links a{font-size:13px; text-transform:uppercase; letter-spacing:1px;}
+  .footer-bottom{text-align:center; padding-top:22px; font-size:12px; letter-spacing:.5px;}
+
+  /* ---------- WHATSAPP FLOAT ---------- */
+  .wa-float{
+    position:fixed; bottom:26px; right:26px; z-index:900; width:58px; height:58px; border-radius:50%;
+    background:#25D366; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 25px rgba(0,0,0,.25);
+    transition:.3s;
+  }
+  .wa-float:hover{transform:scale(1.08);}
+  .wa-float svg{width:28px; height:28px;}
+
+  /* reveal animation */
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease;}
+  .reveal.show{opacity:1; transform:translateY(0);}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:900px){
+    .nav-links{display:none;}
+    .burger{display:flex;}
+    .about-grid, .signature, .craft-grid, .visit-grid{grid-template-columns:1fr;}
+    .signature-img{min-height:280px;}
+    .signature-text{padding:50px 8px;}
+    .menu-grid.active{grid-template-columns:1fr; gap:36px;}
+    .gallery-grid{grid-template-columns:repeat(2,1fr); grid-auto-rows:150px;}
+    .g1{grid-column:span 2;}
+    .g4, .g6{grid-column:span 2;}
+    .review-grid{grid-template-columns:1fr;}
+    .section-pad{padding:70px 0;}
+    .stat-row{gap:28px;}
+    .craft-img{width:260px; height:260px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header id="siteHeader">
+  <div class="container">
+    <nav>
+      <a href="#top" class="logo">SAMARKAND</a>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#menu">Menu</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#visit">Visit</a>
+        <a href="https://wa.me/923404755558" target="_blank" class="btn btn-primary nav-cta">Reserve</a>
+      </div>
+      <div class="burger" id="burger"><span></span><span></span><span></span></div>
+    </nav>
+  </div>
+</header>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about">About</a>
+  <a href="#menu">Menu</a>
+  <a href="#gallery">Gallery</a>
+  <a href="#reviews">Reviews</a>
+  <a href="#visit">Visit</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-glow"></div>
+  <svg class="hero-pattern" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke="#C89A44" stroke-width="1">
+      <circle cx="400" cy="400" r="380"/><circle cx="400" cy="400" r="300"/><circle cx="400" cy="400" r="220"/>
+      <path d="M400 20 L470 400 L400 780 L330 400 Z"/>
+      <path d="M20 400 L400 470 L780 400 L400 330 Z"/>
+      <path d="M120 120 L400 400 L680 120" /><path d="M120 680 L400 400 L680 680"/>
+    </g>
+  </svg>
+  <div class="hero-content">
+    <div class="eyebrow">Viridi Hotel · Blue Area · Islamabad</div>
+    <h1>Samarkand</h1>
+    <div class="tagline">Taste of Uzbekistan</div>
+    <p class="desc">Authentic Central Asian cuisine, slow-cooked plov, hand-pulled laghman and hospitality carried straight from the Silk Road to your table.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn btn-ghost-light">View Menu</a>
+      <a href="https://wa.me/923404755558" target="_blank" class="btn btn-primary">Reserve on WhatsApp</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="line"></div></div>
+</section>
+
+<!-- ABOUT -->
+<section class="about section-pad" id="about">
+  <div class="container about-grid">
+    <div class="reveal">
+      <div class="eyebrow">Our Story</div>
+      <h2 class="section-title">A homemade taste of<br>Central Asia</h2>
+      <p class="lead">Samarkand brings the warmth of an Uzbek family kitchen to Islamabad — rich broths, hand-shaped dumplings, and rice dishes simmered the traditional way, served in a room built for slow, generous meals.</p>
+      <div class="stat-row">
+        <div class="stat"><h3>2.5K+</h3><span>Instagram Followers</span></div>
+        <div class="stat"><h3>15+</h3><span>Signature Dishes</span></div>
+        <div class="stat"><h3>100%</h3><span>Authentic Recipes</span></div>
+      </div>
+    </div>
+    <div class="imgph about-img" data-img="images/about-interior.jpg"><span>Add restaurant interior / plating photo here<br>(images/about-interior.jpg)</span></div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section section-pad" id="menu">
+  <div class="container">
+    <div class="eyebrow reveal">The Menu</div>
+    <h2 class="section-title reveal">Dishes worth the drive</h2>
+    <p class="subtext reveal">Prices are exclusive of tax. All dishes are prepared fresh to order.</p>
+
+    <div class="menu-tabs reveal">
+      <div class="menu-tab active" data-tab="starters">Starters</div>
+      <div class="menu-tab" data-tab="mains">Mains</div>
+      <div class="menu-tab" data-tab="drinks">Drinks</div>
+    </div>
+
+    <div class="menu-grid active reveal" id="starters">
+      <div class="menu-cat">
+        <h4>Starters</h4>
+        <div class="menu-item"><span class="name">Sui Kash</span><span class="dots"></span><span class="price">Rs 1,000 – 1,200</span></div>
+        <div class="menu-item"><span class="name">Zangza</span><span class="dots"></span><span class="price">Rs 750 – 800</span></div>
+        <div class="menu-item"><span class="name">Samsu (6 pc)</span><span class="dots"></span><span class="price">Rs 1,250 – 1,750</span></div>
+      </div>
+      <div class="menu-cat">
+        <h4>&nbsp;</h4>
+        <div class="menu-item"><span class="name">Chuchvara</span><span class="dots"></span><span class="price">Rs 1,800 – 2,000</span></div>
+        <div class="menu-item"><span class="name">Baqla Jon Qatiq</span><span class="dots"></span><span class="price">From Rs 1,500</span></div>
+      </div>
+    </div>
+
+    <div class="menu-grid" id="mains">
+      <div class="menu-cat">
+        <h4>Mains</h4>
+        <div class="menu-item"><span class="name">Samarkand Plov</span><span class="dots"></span><span class="price">Rs 1,500 – 2,200</span></div>
+        <div class="menu-item"><span class="name">Bukhara Plov</span><span class="dots"></span><span class="price">Rs 1,500 – 2,500</span></div>
+        <div class="menu-item"><span class="name">Laghman</span><span class="dots"></span><span class="price">Rs 1,300 – 2,000</span></div>
+      </div>
+      <div class="menu-cat">
+        <h4>&nbsp;</h4>
+        <div class="menu-item"><span class="name">Mantu (6 pc)</span><span class="dots"></span><span class="price">Rs 1,100 – 1,900</span></div>
+        <div class="menu-item"><span class="name">Uzbek Kebab Kerhai</span><span class="dots"></span><span class="price">Rs 2,000 – 4,000</span></div>
+      </div>
+    </div>
+
+    <div class="menu-grid" id="drinks">
+      <div class="menu-cat">
+        <h4>Drinks</h4>
+        <div class="menu-item"><span class="name">Coke / Sprite / Fanta (250ml)</span><span class="dots"></span><span class="price">Rs 300</span></div>
+        <div class="menu-item"><span class="name">Diet Coke / Diet Sprite</span><span class="dots"></span><span class="price">Rs 300</span></div>
+      </div>
+      <div class="menu-cat">
+        <h4>&nbsp;</h4>
+        <div class="menu-item"><span class="name">Dasani Water (500ml)</span><span class="dots"></span><span class="price">Rs 200</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNATURE DISH -->
+<section class="signature">
+  <div class="imgph signature-img" data-img="images/plov-signature.jpg"><span>Add Plov close-up photo/video still here<br>(images/plov-signature.jpg)</span></div>
+  <div class="signature-text reveal">
+    <div class="eyebrow">Signature</div>
+    <h2>Samarkand Plov</h2>
+    <p>Our namesake dish — fragrant rice slow-cooked with tender meat, sweet carrots, raisins and chickpeas, finished the way it's been made in Samarkand for generations. Garnished, generous, and made to share.</p>
+    <a href="#menu" class="btn btn-outline">See full menu</a>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery section-pad" id="gallery">
+  <div class="container">
+    <div class="eyebrow reveal">Gallery</div>
+    <h2 class="section-title reveal">From our kitchen & table</h2>
+    <div class="gallery-grid">
+      <div class="imgph g1" data-img="images/gallery-1.jpg"><span>images/gallery-1.jpg</span></div>
+      <div class="imgph g2" data-img="images/gallery-2.jpg"><span>images/gallery-2.jpg</span></div>
+      <div class="imgph g3" data-img="images/gallery-3.jpg"><span>images/gallery-3.jpg</span></div>
+      <div class="imgph g4" data-img="images/gallery-4.jpg"><span>images/gallery-4.jpg</span></div>
+      <div class="imgph g5" data-img="images/gallery-5.jpg"><span>images/gallery-5.jpg</span></div>
+      <div class="imgph g6" data-img="images/gallery-6.jpg"><span>images/gallery-6.jpg (or video)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CRAFT / CUTLERY -->
+<section class="craft section-pad">
+  <div class="container craft-grid">
+    <div class="imgph craft-img" data-img="images/cutlery-plate.jpg"><span>Add ornate ceramic plate photo here<br>(images/cutlery-plate.jpg)</span></div>
+    <div class="reveal">
+      <div class="eyebrow">Craftsmanship</div>
+      <h2 class="section-title">Served on hand-painted Uzbek ceramics</h2>
+      <p class="lead">Every plate at Samarkand carries the same artistry as the food on it — hand-painted suzani patterns imported to match the colour and detail of traditional Central Asian tableware.</p>
+      <a href="https://www.instagram.com/samarkand_islamabad/" target="_blank" class="btn btn-outline">See more on Instagram</a>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews section-pad" id="reviews">
+  <div class="container">
+    <div class="eyebrow reveal">What Guests Say</div>
+    <h2 class="section-title reveal">Loved by Islamabad</h2>
+    <div class="review-grid">
+      <div class="review-card reveal">
+        <div class="stars">★★★★★</div>
+        <p>"Replace with a real customer quote from your Instagram review highlights — keep it short and specific."</p>
+        <div class="review-who"><div class="review-avatar">A</div><div><strong>Guest Name</strong><span>Google / Instagram review</span></div></div>
+      </div>
+      <div class="review-card reveal">
+        <div class="stars">★★★★★</div>
+        <p>"Replace with a second real customer quote — the plov and the ambiance are great things to highlight."</p>
+        <div class="review-who"><div class="review-avatar">B</div><div><strong>Guest Name</strong><span>Google / Instagram review</span></div></div>
+      </div>
+      <div class="review-card reveal">
+        <div class="stars">★★★★★</div>
+        <p>"Replace with a third real customer quote — mention service, hospitality, or a specific dish."</p>
+        <div class="review-who"><div class="review-avatar">C</div><div><strong>Guest Name</strong><span>Google / Instagram review</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section class="visit section-pad" id="visit">
+  <div class="container">
+    <div class="visit-grid reveal">
+      <div class="visit-info">
+        <div class="eyebrow">Visit Us</div>
+        <h2>Find Samarkand</h2>
+        <div class="info-row">
+          <div class="ic">📍</div>
+          <div><h4>Address</h4><p>Mezzanine Floor, Viridi Hotel, G7 Jinnah Avenue, Blue Area, Islamabad, 44000</p></div>
+        </div>
+        <div class="info-row">
+          <div class="ic">📞</div>
+          <div><h4>Call / WhatsApp</h4><a href="https://wa.me/923404755558" target="_blank">+92 340 4755558</a></div>
+        </div>
+        <div class="info-row">
+          <div class="ic">🕒</div>
+          <div><h4>Hours</h4><p>Add your opening hours here</p></div>
+        </div>
+        <div class="info-row">
+          <div class="ic">@</div>
+          <div><h4>Instagram</h4><a href="https://www.instagram.com/samarkand_islamabad/" target="_blank">@samarkand_islamabad</a></div>
+        </div>
+        <a href="https://wa.me/923404755558" target="_blank" class="btn btn-primary" style="margin-top:10px;">Reserve a Table</a>
+      </div>
+      <div class="visit-map">
+        <iframe src="https://www.google.com/maps?q=Samarkand+Restaurant+Viridi+Hotel+Blue+Area+Islamabad&output=embed" allowfullscreen loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <a href="#top" class="logo">SAMARKAND</a>
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#menu">Menu</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#visit">Visit</a>
+        <a href="https://www.instagram.com/samarkand_islamabad/" target="_blank">Instagram</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Samarkand Restaurant, Islamabad — Taste of Uzbekistan. Website design sample.</div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/923404755558" target="_blank" aria-label="WhatsApp">
+  <svg viewBox="0 0 32 32" fill="#fff"><path d="M16 .3C7.4.3.4 7.3.4 15.9c0 2.8.7 5.5 2.1 7.9L.3 31.7l8.1-2.1c2.3 1.2 4.9 1.9 7.6 1.9 8.6 0 15.6-7 15.6-15.6C31.6 7.3 24.6.3 16 .3zm0 28.5c-2.4 0-4.7-.6-6.7-1.8l-.5-.3-4.8 1.3 1.3-4.7-.3-.5c-1.3-2.1-2-4.5-2-7 0-7.2 5.9-13.1 13.1-13.1S29 8.6 29 15.8c0 7.2-5.9 13-13.1 13zm7.2-9.8c-.4-.2-2.3-1.1-2.7-1.3-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.5-.6.2-.2.2-.4.3-.6.1-.2.1-.5 0-.7-.1-.2-.9-2.1-1.2-2.9-.3-.7-.6-.6-.9-.6h-.7c-.2 0-.6.1-.9.5s-1.3 1.3-1.3 3.1 1.3 3.6 1.5 3.9c.2.3 2.6 4 6.4 5.5.9.4 1.6.6 2.1.7.9.3 1.7.2 2.3.1.7-.1 2.3-.9 2.6-1.9.3-.9.3-1.7.2-1.9-.1-.2-.3-.3-.7-.5z"/></svg>
+</a>
+
+<script>
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    burger.classList.remove('open'); mobileMenu.classList.remove('open');
+  }));
+
+  // Menu tabs
+  document.querySelectorAll('.menu-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.menu-grid').forEach(g => g.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Try to load a real photo OR video next to this file (images/ folder).
+  // For each slot, e.g. images/gallery-1.jpg, we also try images/gallery-1.mp4 —
+  // whichever file actually exists gets shown, so you can drop in either type.
+  document.querySelectorAll('.imgph[data-img]').forEach(ph => {
+    const imgPath = ph.getAttribute('data-img');
+    const videoPath = imgPath.replace(/\.(jpg|jpeg|png)$/i, '.mp4');
+
+    const showMedia = (el) => {
+      el.className = 'loaded';
+      ph.appendChild(el);
+      ph.querySelector('span').style.display = 'none';
+    };
+
+    const tryVideo = () => {
+      const video = document.createElement('video');
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('loop', '');
+      video.setAttribute('autoplay', '');
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.onloadeddata = () => {
+        showMedia(video);
+        const playPromise = video.play();
+        if (playPromise && playPromise.catch) {
+          playPromise.catch(() => {
+            // Autoplay was blocked by the browser — show controls so the
+            // visitor can press play themselves instead of a frozen frame.
+            video.controls = true;
+          });
+        }
+      };
+      video.onerror = () => { /* neither image nor video found — placeholder stays */ };
+      video.src = videoPath;
+      video.load();
+    };
+
+    const img = new Image();
+    img.onload = () => {
+      const el = document.createElement('img');
+      el.src = imgPath;
+      showMedia(el);
+    };
+    img.onerror = tryVideo;
+    img.src = imgPath;
+  });
+</script>
+</body>
+</html>
